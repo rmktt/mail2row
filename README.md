@@ -1,6 +1,8 @@
-# Email-to-Sheet Tracker
+# Mail2Row
 
-**A Claude skill that turns "fill the spreadsheet by hand after every visit" into: tap a form, email it to yourself, and let Claude file it.**
+**Email it. It's a row.**
+
+Mail2Row is a Claude skill (`email-to-sheet-tracker`) that turns "fill the spreadsheet by hand after every visit" into: tap a form, email it to yourself, and let Claude file it.
 
 ![How it works: fill the form, email it to yourself, Claude files it, the sheet is updated and you get a brief](docs/images/how-it-works.png)
 
