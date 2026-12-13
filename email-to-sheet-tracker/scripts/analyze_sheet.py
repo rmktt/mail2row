@@ -1,29 +1,4 @@
 #!/usr/bin/env python3
-"""
-analyze_sheet.py: read an existing spreadsheet's structure and draft everything
-the email-to-sheet tracker needs: a sheet map, email templates, write rules and
-the entry page's KINDS config.
-
-INPUT: the JSON returned by the Google Sheets connector's get_spreadsheet, called with
-  includeGridData: true
-  ranges: ["<Tab>!A1:AZ60", ...]            (one range per tab; 60 rows is enough)
-  fields: ["properties.title","properties.timeZone","namedRanges",
-           "sheets.properties","sheets.merges","sheets.conditionalFormats",
-           "sheets.protectedRanges","sheets.charts.chartId",
-           "sheets.data.startRow","sheets.data.startColumn",
-           "sheets.data.rowData.values.userEnteredValue",
-           "sheets.data.rowData.values.effectiveValue",
-           "sheets.data.rowData.values.formattedValue",
-           "sheets.data.rowData.values.dataValidation",
-           "sheets.data.rowData.values.userEnteredFormat.numberFormat",
-           "sheets.data.rowData.values.hyperlink"]
-Save that result as JSON (a wrapper like {"content": {...}} is fine).
-
-USAGE:  python3 analyze_sheet.py sheet.json [--tag FAB] [--out outdir]
-        (try it: python3 analyze_sheet.py example-sheet.json --tag FAB)
-OUTPUT: outdir/sheet-map.md, outdir/email-templates.md, outdir/kinds-draft.js, outdir/sheet-map.json
-Everything is a DRAFT: confirm it with the person before building.
-"""
 import json, re, sys, argparse, os
 from collections import Counter
 
@@ -91,7 +66,6 @@ def analyze_tab(sh):
     if not rows:
         out["role"] = "empty"; return out
 
-    # header detection
     best, best_i = -1, 0
     for i in range(min(20, len(rows))):
         s = header_score(rows[i], rows[i + 1:i + 6])
@@ -107,7 +81,6 @@ def analyze_tab(sh):
     out["counterFormulas"] = counters[:10]
 
     body = rows[hdr + 1:]
-    # trim fully empty trailing rows (keep rows that only have validation for typing)
     filled_rows = [r for r in body if any(cell_text(c) for c in r)]
     out["filledDataRows"] = len(filled_rows)
 
@@ -122,7 +95,6 @@ def analyze_tab(sh):
         links = sum(1 for c in cells if c and c.get("hyperlink"))
         col = {"letter": col_letter(start_col + j), "name": name, "filled": len(vals),
                "samples": list(dict.fromkeys(vals))[:3]}
-        # type
         if f_cells and (len(f_cells) >= max(1, len(vals)) * 0.5 or not vals):
             col["type"] = "formula"
             f = formula(f_cells[0])
@@ -150,7 +122,6 @@ def analyze_tab(sh):
         low = name.lower()
         if col["type"] in ("text", "link") and (re.search(r"\bdate\b", low) or re.search(r"follow|due|deadline|recheck|valid until|expiry|last contact|last visit", low)): col["type"] = "date"
         if col["type"] == "text" and (re.search(r"\b(qty|quantity|days|count|number of|amount|units?)\b", low) or hint(name, "money")) and all(re.fullmatch(r"-?[\d,]+(\.\d+)?", v) for v in vals): col["type"] = "number"
-        # text-looking dates (e.g. "Tomorrow") in date columns
         if col["type"] == "date":
             bad = [v for v in vals if not re.search(r"\d", v)]
             if bad: out["notes"].append(f"Column {col['letter']} \"{name}\" is a date column but holds text: {bad[:3]}; counters and reminders on it won't work.")
@@ -159,25 +130,22 @@ def analyze_tab(sh):
     cols = out["columns"]
     if not cols:
         out["role"] = "unknown"; return out
-    # key column
     def uniq_ratio(c): return (len(set(c["samples"])) / max(1, min(3, c["filled"]))) if c["filled"] else 0
     key = next((c for c in cols if c["type"] in ("text", "lookup") and hint(c["name"], "key")), None) or \
           next((c for c in cols if c["type"] in ("text", "lookup")), cols[0])
     key["isKey"] = True
     out["keyColumn"] = f"{key['letter']} \"{key['name']}\""
-    # role
     n_formula = sum(1 for c in cols if c["type"] == "formula")
     has_lookup_key = key["type"] == "lookup"
     has_date = any(c["type"] == "date" for c in cols)
     if n_formula >= len(cols) * 0.6 or (out["charts"] and n_formula):
-        out["role"] = "report"   # dashboard / summary: never write
+        out["role"] = "report"
     elif len(cols) == 1 and cols[0]["type"] == "text":
-        out["role"] = "list"     # lookup list feeding dropdowns
+        out["role"] = "list"
     elif has_lookup_key or (has_date and out["filledDataRows"] and len(set(r[0] for r in [[cell_text(c) for c in r] for r in filled_rows])) < out["filledDataRows"]):
-        out["role"] = "log"      # one row per event; always append
+        out["role"] = "log"
     else:
-        out["role"] = "entity"   # one row per thing; update in place
-    # write policy per column
+        out["role"] = "entity"
     for c in cols:
         if c["type"] == "formula": c["policy"] = "never write; copy formulaTemplate into each new row"
         elif c.get("isKey"): c["policy"] = "identity: match on it; set only on a new row"
@@ -186,7 +154,6 @@ def analyze_tab(sh):
         elif hint(c["name"], "status") or hint(c["name"], "next") or hint(c["name"], "rating"): c["policy"] = "may update (status values marked 'needs OK' wait for approval)"
         elif hint(c["name"], "last"): c["policy"] = "update if the new date is later"
         else: c["policy"] = "fill if empty; different value → 'Needs your OK'"
-    # house style
     allv = [v for c in cols for v in c["samples"]]
     style = []
     for word in ("Unknown", "N/A", "TBD", "-", "—", "?"):
@@ -202,13 +169,11 @@ def analyze(doc, tag):
            "namedRanges": [n.get("name") for n in d.get("namedRanges", []) or []], "tabs": []}
     for sh in d.get("sheets", []):
         res["tabs"].append(analyze_tab(sh))
-    # links between tabs
     for t in res["tabs"]:
         for c in t.get("columns", []):
             if c.get("lookupRange"):
                 m = re.match(r"=?'?([^'!]+)'?!\$?([A-Z]+)", c["lookupRange"])
                 if m: c["linksTo"] = f"{m.group(1)} column {m.group(2)}"
-    # email types
     inputs = [t for t in res["tabs"] if t.get("role") in ("entity", "log") and not t.get("hidden")]
     for t in inputs:
         word = re.sub(r"[^A-Za-z0-9 ]", "", t["tab"]).strip().upper().split(" ")[0] or "ENTRY"

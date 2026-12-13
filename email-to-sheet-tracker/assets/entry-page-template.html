@@ -3,7 +3,6 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- EDIT: page title -->
 <title>FAB entry</title>
 <meta name="claude:search" content="A form for writing supplier notes after a workshop visit, a price quote or a sample inspection. Pick Visit, Quote or Sample, fill the fields by typing or tapping choices, and save the result as a Markdown file ready to email. Dark charcoal and white, like an operations sheet; also called an entry form or note template.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -103,24 +102,13 @@ main{max-width:1180px;margin:0 auto;padding:20px 16px}
 
 <script>
 {
-/* =====================================================================
-   CONFIG — the only part you need to edit for a new company.
-   - TAG_PREFIX: first word of every email subject (e.g. "FAB", "SALES", "SITE").
-   - RECORDS: the names already in column A of the main tab (exact spelling).
-   - KINDS: one entry per email type / sheet tab. Field names = sheet column
-     names in full, simple words, in the same order as the sheet.
-     Field types: text, area (long text), num, date (today:1 = fill today),
-     chips (o: list of choices, exactly as in the sheet's dropdown).
-   - calc (optional): live total for a quote-like form.
-   This example is the fabrication-supplier setup from references/example-studio.md (made-up names).
-   ===================================================================== */
 const CONFIG={
  TITLE:"FAB entry",
  SUBTITLE:"Pick one, fill what you know, save, and email it to yourself.",
- SECOND_LANG:"نموذج تعبئة بيانات الموردين",          /* optional line in a second language; "" to hide */
+ SECOND_LANG:"نموذج تعبئة بيانات الموردين",
  RECORD_LABEL:"Supplier name",
  NEW_RECORD_MSG:"New supplier — a new row will be added to the sheet.",
- STORAGE_PREFIX:"fab",                               /* keeps drafts of different pages apart */
+ STORAGE_PREFIX:"fab",
  TAG_PREFIX:"FAB",
  RECORDS:["Demo Steel Workshop","Sample Fabrication Co. (ورشة العينة)","Test Metal Factory (مصنع التجربة)","Placeholder Products Company (PPC)","Mock Building Group (مجموعة البناء التجريبية)","Model Metal Furniture - النموذج للأثاث المعدني"]
 };
