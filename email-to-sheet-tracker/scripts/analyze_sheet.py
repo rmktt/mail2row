@@ -241,6 +241,7 @@ def render(res, tag):
     return "\n".join(md + rules) + "\n", "\n".join(tpl), "\n".join(js) + "\n"
 
 if __name__ == "__main__":
+    if hasattr(sys.stdout, "reconfigure"): sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser()
     ap.add_argument("json"); ap.add_argument("--tag", default="LOG"); ap.add_argument("--out", default="sheet-analysis")
     a = ap.parse_args()
