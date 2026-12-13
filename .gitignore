@@ -1,0 +1,11 @@
+# Real sheet exports and analyser output can hold private business data
+sheet.json
+sheet-analysis/
+
+# Python
+__pycache__/
+*.pyc
+
+# Operating system files
+.DS_Store
+Thumbs.db

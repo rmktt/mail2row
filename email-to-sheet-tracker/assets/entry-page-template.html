@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- EDIT: page title -->
+<title>FAB entry</title>
+<meta name="claude:search" content="A form for writing supplier notes after a workshop visit, a price quote or a sample inspection. Pick Visit, Quote or Sample, fill the fields by typing or tapping choices, and save the result as a Markdown file ready to email. Dark charcoal and white, like an operations sheet; also called an entry form or note template.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f3f1,#141213);--card:light-dark(#fff,#1e1b1c);--ink:light-dark(#231f20,#efecea);--mut:light-dark(#6f6a66,#a39d98);--line:light-dark(#dad6d1,#3a3536);--dark:#231f20;--acc:light-dark(#0f6e56,#5dcaa5);--accbg:light-dark(#e1f5ee,#0d3a2f);--err:light-dark(#a32d2d,#f09595)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:96px}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--dark);color:#fff;padding:22px 20px 18px}
+header .in{max-width:1180px;margin:0 auto;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:8px 24px}
+header h1{margin:0;font-size:32px;line-height:1.05;font-weight:600}
+header p{margin:6px 0 0;color:#c9c4bf;font-size:15px}
+.ar{direction:rtl;color:#c9c4bf;font-size:17px}
+</style>
+<header><div class="in">
+  <div><h1 id="pgTitle"></h1><p id="pgSub"></p></div>
+  <div class="ar" id="pgSecond"></div>
+</div></header>
+
+<style>
+main{max-width:1180px;margin:0 auto;padding:20px 16px}
+.kinds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.kind{border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:14px 12px;text-align:left;cursor:pointer;min-height:72px}
+.kind b{display:block;font-size:19px;font-weight:600}
+.kind span{font-size:13px;color:var(--mut)}
+.kind[aria-pressed=true]{background:var(--dark);border-color:var(--dark);color:#fff}
+.kind[aria-pressed=true] span{color:#c9c4bf}
+.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;margin-top:20px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:18px}
+.f{padding:12px 0;border-top:1px solid var(--line)}
+.f:first-child{border-top:0;padding-top:0}
+.f label,.f .lb{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+.f .hint{font-weight:400;color:var(--mut);font-size:13px}
+.f input,.f textarea{width:100%;font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:9px;background:transparent;min-height:44px}
+.f textarea{min-height:96px;resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:transparent;border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer;font-size:15px}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#062a22);font-weight:500}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 18px}
+.calc{display:flex;flex-wrap:wrap;gap:10px 28px;background:var(--accbg);border-radius:10px;padding:12px 14px;margin-top:6px;font-size:14px}
+.calc b{display:block;font-size:20px;font-weight:600;color:var(--acc)}
+.err{color:var(--err);font-size:13px;margin-top:6px;min-height:0}
+.new{font-size:13px;color:var(--acc);margin-top:6px}
+.prev h2{margin:0 0 4px;font-size:17px;font-weight:600}
+.prev p{margin:0 0 12px;color:var(--mut);font-size:13px}
+.prev pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:13.5px/1.6 ui-monospace,Menlo,Consolas,monospace;background:var(--bg);border-radius:10px;padding:14px;min-height:160px}
+.sticky{position:sticky;top:16px}
+@media(max-width:860px){.sticky{position:static}}
+</style>
+<main>
+  <div class="kinds" role="group" aria-label="Type of entry" id="kinds"></div>
+  <div class="grid">
+    <form class="panel" id="form" autocomplete="off">
+      <div class="f">
+        <label for="supplier"><span id="recLabel"></span> <span class="hint">· same name as in the sheet</span></label>
+        <input id="supplier" list="suppliers" placeholder="Type or pick a supplier">
+        <datalist id="suppliers"></datalist>
+        <div class="err" id="supErr"></div>
+        <div class="new" id="supNew" hidden></div>
+      </div>
+      <div id="fields"></div>
+    </form>
+    <section class="panel prev sticky" aria-live="polite">
+      <h2>Your email</h2>
+      <p>Only filled fields are included. Empty fields never erase anything.</p>
+      <pre id="out"></pre>
+    </section>
+  </div>
+</main>
+
+<style>
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1.5px solid var(--line);padding:12px 16px}
+.bar .in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.msg{flex:1 1 180px;font-size:14px;color:var(--mut)}
+.btn{min-height:46px;padding:0 18px;border-radius:10px;border:1.5px solid var(--line);background:transparent;cursor:pointer;font-weight:500}
+.btn.main{background:var(--dark);border-color:var(--dark);color:#fff;font-weight:600;padding:0 22px}
+:root[data-theme=dark] .btn.main,.btn.main{outline-color:var(--acc)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .btn.main{background:#efecea;color:#231f20;border-color:#efecea}}
+:root[data-theme=dark] .btn.main{background:#efecea;color:#231f20;border-color:#efecea}
+</style>
+<div class="bar"><div class="in">
+  <div class="msg" id="msg">Draft is kept on this device until you clear it.</div>
+  <button class="btn" type="button" id="clear">Clear</button>
+  <button class="btn" type="button" id="copy">Copy text</button>
+  <button class="btn main" type="button" id="save">Save as .md</button>
+</div></div>
+
+<script>
+{
+/* =====================================================================
+   CONFIG — the only part you need to edit for a new company.
+   - TAG_PREFIX: first word of every email subject (e.g. "FAB", "SALES", "SITE").
+   - RECORDS: the names already in column A of the main tab (exact spelling).
+   - KINDS: one entry per email type / sheet tab. Field names = sheet column
+     names in full, simple words, in the same order as the sheet.
+     Field types: text, area (long text), num, date (today:1 = fill today),
+     chips (o: list of choices, exactly as in the sheet's dropdown).
+   - calc (optional): live total for a quote-like form.
+   This example is the fabrication-supplier setup from references/example-studio.md (made-up names).
+   ===================================================================== */
+const CONFIG={
+ TITLE:"FAB entry",
+ SUBTITLE:"Pick one, fill what you know, save, and email it to yourself.",
+ SECOND_LANG:"نموذج تعبئة بيانات الموردين",          /* optional line in a second language; "" to hide */
+ RECORD_LABEL:"Supplier name",
+ NEW_RECORD_MSG:"New supplier — a new row will be added to the sheet.",
+ STORAGE_PREFIX:"fab",                               /* keeps drafts of different pages apart */
+ TAG_PREFIX:"FAB",
+ RECORDS:["Demo Steel Workshop","Sample Fabrication Co. (ورشة العينة)","Test Metal Factory (مصنع التجربة)","Placeholder Products Company (PPC)","Mock Building Group (مجموعة البناء التجريبية)","Model Metal Furniture - النموذج للأثاث المعدني"]
+};
+const CAP=["Yes","No","Outsourced","Unknown"], PF=["Pass","Fail","N/A"];
+const KINDS={
+ visit:{tag:CONFIG.TAG_PREFIX+" VISIT",title:"Visit",sub:"After a visit or call → Suppliers tab",fields:[
+  {k:"Status",t:"chips",o:["Prospect","Contacted","Quote requested","Sampling","Approved","On hold","Declined"]},
+  {k:"Mobile / WhatsApp",t:"text",ph:"+966 5X XXX XXXX"},
+  {k:"City",t:"text",ph:"Riyadh"},
+  {k:"Next follow-up date",t:"date",hint:"empty = tomorrow 10:00 AM"},
+  {k:"Next action",t:"text",ph:"e.g. Send chair drawings rev B"},
+  {k:"Laser cutting",t:"chips",o:CAP},{k:"Bending",t:"chips",o:CAP},{k:"Countersinking",t:"chips",o:CAP},{k:"Finishing",t:"chips",o:CAP},{k:"Assembly",t:"chips",o:CAP},
+  {k:"Materials and thickness",t:"text",ph:"e.g. Mild steel, galvanized, up to 3 mm"},
+  {k:"Email",t:"text",ph:"name@company.com"},
+  {k:"Map / location link",t:"text",ph:"Google Maps link"},
+  {k:"Website",t:"text",ph:"https://"},
+  {k:"Notes",t:"area",ph:"What you saw, your impression, anything important"},
+  {k:"Last contact date",t:"date",today:1},
+  {k:"Rating (1 to 5)",t:"chips",o:["1","2","3","4","5"]}]},
+ quote:{tag:CONFIG.TAG_PREFIX+" QUOTE",title:"Quote",sub:"When you receive a price → Quotes tab",
+  calc:{qty:"Quantity",unit:"Price for one unit (SAR, before VAT)",extras:["Setup cost for the batch (SAR)","Delivery cost for the batch (SAR)"],currency:"SAR"},
+  fields:[
+  {k:"Quote status",t:"chips",o:["Requested","Received","Shortlisted","Accepted","Declined"]},
+  {k:"Item and revision",t:"text",ph:"e.g. Chair C-01 rev B"},
+  {k:"Quantity",t:"num"},
+  {k:"Price for one unit (SAR, before VAT)",t:"num"},
+  {k:"Setup cost for the batch (SAR)",t:"num"},
+  {k:"Delivery cost for the batch (SAR)",t:"num"},
+  {k:"Lead time (days)",t:"num"},
+  {k:"Quote date",t:"date",today:1},
+  {k:"Valid until",t:"date"},
+  {k:"Material included",t:"chips",o:["Yes","No","Partial"]},
+  {k:"What is not included",t:"text",ph:"e.g. packaging, installation"},
+  {k:"Quote link",t:"text",ph:"Link to the PDF or message"}]},
+ sample:{tag:CONFIG.TAG_PREFIX+" SAMPLE",title:"Sample",sub:"After checking a trial piece → Samples tab",fields:[
+  {k:"Decision",t:"chips",o:["Pending","Approved","Rework","Rejected"]},
+  {k:"Item and revision",t:"text",ph:"e.g. Table T-02 rev A"},
+  {k:"Inspection date",t:"date",today:1},
+  {k:"Hole alignment",t:"chips",o:PF},{k:"Bend accuracy",t:"chips",o:PF},{k:"Screw fit",t:"chips",o:PF},{k:"Edge quality",t:"chips",o:PF},{k:"Finish",t:"chips",o:PF},{k:"Stability",t:"chips",o:PF},
+  {k:"What needs to be fixed",t:"area",ph:"Only if something failed"},
+  {k:"Recheck date",t:"date"},
+  {k:"Photo link",t:"text",ph:"Google Drive or photo link"},
+  {k:"Inspector",t:"text",ph:"Who checked it"}]}
+};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const todayISO=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
+const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const fmtDate=v=>{const [y,m,d]=v.split("-").map(Number);return d+" "+MON[m-1]+" "+y};
+const fmtNum=n=>n.toLocaleString("en-US",{maximumFractionDigits:2});
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+
+$("pgTitle").textContent=CONFIG.TITLE;$("pgSub").textContent=CONFIG.SUBTITLE;$("pgSecond").textContent=CONFIG.SECOND_LANG;$("recLabel").textContent=CONFIG.RECORD_LABEL;$("supNew").textContent=CONFIG.NEW_RECORD_MSG;document.title=CONFIG.TITLE;
+let kind=store.get(CONFIG.STORAGE_PREFIX+"-kind");if(!KINDS[kind])kind=Object.keys(KINDS)[0];
+let state=store.get(CONFIG.STORAGE_PREFIX+"-draft-"+kind)||{};
+
+$("suppliers").innerHTML=CONFIG.RECORDS.map(s=>`<option value="${esc(s)}">`).join("");
+$("kinds").innerHTML=Object.entries(KINDS).map(([id,v])=>`<button type="button" class="kind" data-k="${id}" aria-pressed="${id===kind}"><b>${v.title}</b><span>${v.sub}</span></button>`).join("");
+
+function defaults(){KINDS[kind].fields.forEach(f=>{if(f.today&&state[f.k]===undefined)state[f.k]=todayISO()})}
+function renderFields(){
+  defaults();
+  $("supplier").value=state._supplier||"";
+  const F=KINDS[kind].fields;
+  $("fields").innerHTML=F.map((f,i)=>{
+    const id="f"+i, v=state[f.k]??"", hint=f.hint?` <span class="hint">· ${f.hint}</span>`:"";
+    if(f.t==="chips") return `<div class="f"><span class="lb" id="${id}l">${esc(f.k)}${hint}</span><div class="chips" role="group" aria-labelledby="${id}l">${f.o.map(o=>`<button type="button" class="chip" data-f="${esc(f.k)}" data-v="${esc(o)}" aria-pressed="${v===o}">${esc(o)}</button>`).join("")}</div></div>`;
+    if(f.t==="area") return `<div class="f"><label for="${id}">${esc(f.k)}${hint}</label><textarea id="${id}" data-f="${esc(f.k)}" placeholder="${esc(f.ph||"")}">${esc(v)}</textarea></div>`;
+    const type=f.t==="date"?"date":f.t==="num"?"number":"text";
+    return `<div class="f"><label for="${id}">${esc(f.k)}${hint}</label><input id="${id}" type="${type}" ${f.t==="num"?'inputmode="decimal" min="0" step="any"':""} data-f="${esc(f.k)}" value="${esc(v)}" placeholder="${esc(f.ph||"")}"></div>`;
+  }).join("")+(KINDS[kind].calc?`<div class="calc" id="calc"></div>`:"");
+  update();
+}
+function lines(){
+  return KINDS[kind].fields.filter(f=>String(state[f.k]??"").trim()!=="").map(f=>{
+    let v=String(state[f.k]).trim();
+    if(f.t==="date")v=fmtDate(v);
+    if(f.t==="area")v=v.includes("\n")?"\n"+v:v;
+    return f.k+": "+v;});
+}
+function text(){
+  const name=(state._supplier||"").trim()||CONFIG.RECORD_LABEL;
+  return `Subject: ${KINDS[kind].tag} – ${name}\n\n`+lines().join("\n")+"\n";
+}
+function update(){
+  $("out").textContent=text();
+  const s=(state._supplier||"").trim();
+  $("supNew").hidden=!s||CONFIG.RECORDS.some(x=>x.toLowerCase()===s.toLowerCase());
+  const C=KINDS[kind].calc;
+  if(C&&$("calc")){
+    const n=k=>parseFloat(state[k]);
+    const q=n(C.qty),u=n(C.unit),ex=C.extras.reduce((t,k)=>t+(n(k)||0),0);
+    const ok=q>0&&!isNaN(u);const tot=ok?q*u+ex:null;
+    $("calc").innerHTML=`<div>Batch total<b>${tot===null?"—":fmtNum(tot)+" "+esc(C.currency)}</b></div><div>Cost per unit<b>${tot===null?"—":fmtNum(tot/q)+" "+esc(C.currency)}</b></div><div style="align-self:end;color:var(--mut)">The sheet calculates this too</div>`;
+  }
+  store.set(CONFIG.STORAGE_PREFIX+"-draft-"+kind,state);
+}
+$("kinds").addEventListener("click",e=>{
+  const b=e.target.closest(".kind");if(!b)return;
+  const keep=state._supplier;kind=b.dataset.k;store.set(CONFIG.STORAGE_PREFIX+"-kind",kind);
+  state=store.get(CONFIG.STORAGE_PREFIX+"-draft-"+kind)||{};if(!state._supplier&&keep)state._supplier=keep;
+  document.querySelectorAll(".kind").forEach(x=>x.setAttribute("aria-pressed",x===b));
+  renderFields();
+});
+$("form").addEventListener("click",e=>{
+  const c=e.target.closest(".chip");if(!c)return;
+  const f=c.dataset.f,v=c.dataset.v,on=state[f]===v;
+  state[f]=on?"":v;
+  c.parentElement.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",!on&&x===c));
+  update();
+});
+$("form").addEventListener("input",e=>{
+  if(e.target.id==="supplier"){state._supplier=e.target.value;$("supErr").textContent="";}
+  else if(e.target.dataset.f)state[e.target.dataset.f]=e.target.value;
+  update();
+});
+$("form").addEventListener("submit",e=>e.preventDefault());
+function check(){
+  if(!(state._supplier||"").trim()){$("supErr").textContent="Enter the "+CONFIG.RECORD_LABEL.toLowerCase()+" first.";$("supplier").focus();return false}
+  if(!lines().length){say("Fill at least one field first.");return false}
+  return true;
+}
+function say(t){$("msg").textContent=t}
+const fname=()=>{const s=(state._supplier||"").replace(/[^\p{L}\p{N} ._-]+/gu," ").replace(/\s+/g," ").trim().slice(0,60);return `${KINDS[kind].tag} - ${s} - ${todayISO()}.md`};
+let dl=null;
+$("save").addEventListener("click",async()=>{
+  if(!check())return;
+  if(!dl){say("Saving is not available in this view. Use Copy text instead.");return}
+  try{const r=await dl.save({filename:fname(),data:text()});say(r.status==="saved"?"Saved. Attach it or paste it into an email to yourself.":"Sent.")}
+  catch(err){const c=err&&err.code;say(c==="declined"?"Save cancelled.":c==="rate_limited"?"Please wait a moment, then try again.":c==="host_unavailable"?"This app can't save files. Use Copy text, or open the page on a computer.":"Could not save here. Use Copy text instead.")}
+});
+$("copy").addEventListener("click",async()=>{
+  if(!check())return;
+  try{await navigator.clipboard.writeText(text());say("Copied. Paste it into an email to yourself.")}
+  catch(e){const r=document.createRange();r.selectNodeContents($("out"));const s=getSelection();s.removeAllRanges();s.addRange(r);say("Text selected — copy it with your keyboard or long-press.")}
+});
+let armed=false;
+$("clear").addEventListener("click",()=>{
+  if(!armed){armed=true;$("clear").textContent="Tap again to clear";say("This clears the "+KINDS[kind].title+" form.");setTimeout(()=>{armed=false;$("clear").textContent="Clear"},3000);return}
+  armed=false;$("clear").textContent="Clear";state={};store.del(CONFIG.STORAGE_PREFIX+"-draft-"+kind);renderFields();say("Form cleared.");
+});
+renderFields();
+if(window.claude&&claude.use)claude.use("downloads").then(d=>{dl=d;if(!d)$("save").title="Not available in this view"}).catch(()=>{});
+}
+</script>
+</body>
+</html>
