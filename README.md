@@ -133,5 +133,3 @@ When you use the skill, your sheet and emails stay in your own Google account. C
 ## License
 
 [MIT](LICENSE)
-
-Built with [Claude](https://claude.ai).
