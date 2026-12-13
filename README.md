@@ -81,7 +81,7 @@ Only the fields you fill in are sent. A missing field means "no change", never "
 
 ## Install
 
-**Claude app (claude.ai, desktop, mobile):** download `email-to-sheet-tracker.skill` from the [Releases](../../releases) page. In Claude, open Settings, go to the Skills section and upload the file. A `.skill` file is a zip of the skill folder.
+**Claude app (claude.ai, desktop, mobile):** download `mail2row-v1.0.0.skill` from the [Releases](../../releases) page. In Claude, open Settings, go to the Skills section and upload the file. A `.skill` file is a zip of the skill folder.
 
 **Claude Code:** copy the `email-to-sheet-tracker/` folder into `~/.claude/skills/` (for all your projects) or into `.claude/skills/` inside a project.
 
